@@ -1,0 +1,503 @@
+# ESP32-S3: WIFI (MAC) - partial register map
+#
+# Same structure and cluster names as the ESP32-S2 register description file.
+#
+# Only registers with established offsets are entered here; everything
+# unconfirmed remains a TODO comment so that nothing is invented.
+#
+# TX slot block (TXQ_STATE, TX_SLOT_CONFIG, PLCP1/PLCP2, HT_SIG/HT_UNKNOWN, DURATION, PMD):
+# S3-specific offsets, not S2 plus a delta. Slot index: PAC index k (ascending
+# addresses) = hardware index i = 4 - k, e.g. PLCP0 at 0x60033d08 - 8*i.
+# The shared tx.yaml patch stays disabled (see _include).
+
+_add:
+    WIFI:
+        description: MAC controller for Wi-Fi peripheral
+        groupName: WIFI
+        baseAddress: 0x60033000
+        size: 32
+        addressBlock:
+            offset: 0x0
+            size: 0x2200
+            usage: registers
+        registers:
+            # S2 0x88 -> S3 0x84 (-0x4).
+            # Unlike the other RX registers only -0x4: the S2 map has an extra
+            # register slot at 0x3308c that the S3 does not have. S3 is
+            # offset-equal to ESP32 here.
+            RX_CTRL:
+                addressOffset: 0x84
+
+            # S2 bank 0xe0..0xec -> S3 0xd8..0xe4 (-0x8). Four 32-bit words.
+            FILTER_CONTROL%s:
+                dim: 4
+                dimIncrement: 4
+                addressOffset: 0xd8
+
+            # S2 0x108..0x114 -> S3 0x100..0x10c (-0x8). Four 32-bit words.
+            RX_CTRL_FILTER%s:
+                dim: 4
+                dimIncrement: 4
+                addressOffset: 0x100
+                access: read-write
+
+            # MAC state control used during channel changes.
+            CTRL:
+                addressOffset: 0xca0
+                description: MAC state control used during channel changes
+                access: read-write
+
+            # Identical on both chips.
+            MAC_TIME:
+                addressOffset: 0x2000
+                access: read-only
+                description: Current value of the MAC timer
+
+            # Hardware statistics, RX interrupt counters.
+            # Offsets: S3 = S2 - 0x2c.
+            #   S3 0x2e8 = S2 0x314 = ESP32 0x2bc   ack_int
+            #   S3 0x2ec = S2 0x318 = ESP32 0x2c0   rts_int
+            #   S3 0x2f0 = S2 0x31c = ESP32 0x2c4   cts_int
+            #   S3 0x2f4 = S2 0x320 = ESP32 0x2c8   rifs_int
+            HW_STAT_ACK_INT:
+                addressOffset: 0x2e8
+                access: read-only
+            HW_STAT_RTS_INT:
+                addressOffset: 0x2ec
+                access: read-only
+            HW_STAT_CTS_INT:
+                addressOffset: 0x2f0
+                access: read-only
+            HW_STAT_RIFS_INT:
+                addressOffset: 0x2f4
+                access: read-only
+
+            # TODO: the two error counters. The pair is at S3 0x304/0x30c
+            # = S2 0x330/0x338 = ESP32 0x2d8/0x2e0 (hop_err/block_err), but the
+            # assignment *within* the pair is uncertain. No address is entered
+            # without clarification.
+            #
+            # TODO: 0x2c0..0x2d8 and 0x2e0..0x2e4. Under the -0x2c delta they
+            # correspond to S2 0x2ec..0x304 and 0x30c..0x310; none of these
+            # offsets has an established name.
+            #
+            # TODO: 0x2d8. A register is read here that on ESP32/S2 sits at
+            # the gap position 0x2ac/0x304 and is not named anywhere.
+            #
+            # TODO: autoack rate block. Slot count and names are not
+            # established. Block length:
+            #   S3    6 words 0x33404..0x33418 (autoack: 0x40c, 0x418;
+            #         low-rate enable/disable: 0x404, 0x408, 0x410, 0x414)
+            #   S2   16 words 0x33400..0x33444 (8 pairs, +4 first each)
+            #   ESP32 8 words 0x33400..0x3341c (4 pairs)
+            # Semantics and names of the words are unknown -> no registers entered.
+
+            # TX slot registers per slot k (stride 0x4c). PAC: address = base + 0x4c*k.
+            # Hardware index i = 4 - k, e.g. PLCP1 at 0x600342f8 - 0x4c*i.
+            # Only the fields that are defined; unconfirmed bits (e.g. S2
+            # INTERFACE_ID, BANDWIDTH) are intentionally omitted.
+            PLCP1%s:
+                dim: 5
+                dimIncrement: 0x4c
+                addressOffset: 0x11c8
+                description: PHY rate, length, key slot and HT flag of a TX slot
+                access: read-write
+                fields:
+                    LEN:
+                        description: Frame length
+                        bitOffset: 0x0
+                        bitWidth: 0xc
+                    RATE:
+                        description: PHY rate (5 bits)
+                        bitOffset: 0xc
+                        bitWidth: 0x5
+                    KEY_SLOT_ID:
+                        description: Key slot used for encryption
+                        bitOffset: 0x11
+                        bitWidth: 0x5
+                    IS_80211_N:
+                        description: Set for HT rates
+                        bitOffset: 0x19
+                        bitWidth: 0x1
+
+            # PLCP1+4 (per-slot word at 0x11cc + 0x4c*k = 0x600342fc - 0x4c*i).
+            # Name PLCP1_EXT is a neutral slot-neighbour label.
+            PLCP1_EXT%s:
+                dim: 5
+                dimIncrement: 0x4c
+                addressOffset: 0x11cc
+                description: "Per-slot word adjacent to PLCP1 (PLCP1+4)"
+                access: read-write
+                fields:
+                    TXQ_BIT_19:
+                        description: "Bit 19 (semantics not fully specified; neutral name)"
+                        bitOffset: 19
+                        bitWidth: 1
+
+            # Bit 4 has no established meaning. Bits 6..9 and 22/23 of this word
+            # are shared with PLCP1 and HT_SIG; no field defined for them.
+            PLCP2%s:
+                dim: 5
+                dimIncrement: 0x4c
+                addressOffset: 0x11e4
+                description: Per-slot PLCP2 word (bit 4 meaning unknown)
+                access: read-write
+                fields:
+                    UNKNOWN:
+                        description: Bit 4 (semantics not fully specified; neutral name)
+                        bitOffset: 0x4
+                        bitWidth: 0x1
+                    FLAGS_22_23:
+                        description: "Bits 22..23: table value or 0b01 in the no-table path; semantics not fully specified"
+                        bitOffset: 22
+                        bitWidth: 2
+                    TXOP_27_24:
+                        description: "Bits 24..27: TXOP-related field; semantics not fully specified"
+                        bitOffset: 24
+                        bitWidth: 4
+                    TXOP_29_28:
+                        description: "Bits 28..29: TXOP-related field; semantics not fully specified"
+                        bitOffset: 28
+                        bitWidth: 2
+
+            # HT_SIG: bits 0..2 = MCS, bits 24..26 = 0b111 in all paths,
+            # bit 31 = short guard interval (rates 0x18..0x1f). Bits 8..23: table (+68) in the
+            # table path or PPDU length in the no-table path. Bit 7 has no established
+            # name and is not defined as a field here.
+            HT_SIG%s:
+                dim: 5
+                dimIncrement: 0x4c
+                addressOffset: 0x11d0
+                description: HT-SIG word of the HT preamble for a TX slot
+                access: read-write
+                fields:
+                    MCS:
+                        description: MCS index (low 3 bits of the rate)
+                        bitOffset: 0x0
+                        bitWidth: 0x3
+                    LENGTH_OR_TABLE:
+                        description: "Bits 8..23: table value (+68) in the table path, or PPDU length in the no-table path; semantics not fully specified"
+                        bitOffset: 8
+                        bitWidth: 16
+                    CONST_24_26:
+                        description: "Bits 24..26: constant 0b111 in all paths; semantics not fully specified"
+                        bitOffset: 24
+                        bitWidth: 3
+                    SHORT_GI:
+                        description: Short guard interval (rate values 0x18..0x1f)
+                        bitOffset: 0x1f
+                        bitWidth: 0x1
+
+            # HT_UNKNOWN: bits 0..15 = length, bits 28..30 = low rate index (HT path).
+            HT_UNKNOWN%s:
+                dim: 5
+                dimIncrement: 0x4c
+                addressOffset: 0x11e0
+                description: Length and rate word of a TX slot
+                access: read-write
+                fields:
+                    LENGTH:
+                        description: Length (16 bits)
+                        bitOffset: 0x0
+                        bitWidth: 0x10
+                    FLAGS_22_23:
+                        description: "Bits 22..23: written as 0b01 in the no-table path; semantics not fully specified"
+                        bitOffset: 22
+                        bitWidth: 2
+                    MCS:
+                        description: Rate index low 3 bits (HT path only)
+                        bitOffset: 0x1c
+                        bitWidth: 0x3
+
+            DURATION%s:
+                dim: 5
+                dimIncrement: 0x4c
+                addressOffset: 0x11e8
+                description: Duration of the frame exchange (same 16-bit value in both halves)
+                access: read-write
+                fields:
+                    DURATION:
+                        description: Duration, low half
+                        bitOffset: 0x0
+                        bitWidth: 0x10
+                    DURATION_COPY:
+                        description: Duplicate of DURATION
+                        bitOffset: 0x10
+                        bitWidth: 0x10
+
+            # PMD: bits 12..15 = error class, bits 28..31 = TXOP error.
+            # Bits 0..7 are not interpreted here.
+            PMD%s:
+                dim: 5
+                dimIncrement: 0x4c
+                addressOffset: 0x11f0
+                description: MAC protocol result of a TX slot
+                access: read-only
+                fields:
+                    SUB_ERROR:
+                        description: Sub error code, bits 0..7 (interpretation not confirmed)
+                        bitOffset: 0x0
+                        bitWidth: 0x8
+                    ERROR:
+                        description: Error class, bits 12..15
+                        bitOffset: 0xc
+                        bitWidth: 0x4
+                    TXOP_ERROR:
+                        description: TXOP error nibble, bits 28..31
+                        bitOffset: 0x1c
+                        bitWidth: 0x4
+
+
+            # MAC interrupt mask. ESP32/S2 counterpart: ESP32 +0xc40, S2 +0xc34.
+            MAC_INT_ENABLE:
+                addressOffset: 0xc34
+                description: "MAC interrupt mask"
+                access: read-write
+
+            # RX descriptor high word at +0xc64 (new on S3, no S2 counterpart;
+            # S2 +0xc64 is a different register -> S3 +0xc6c). The field at
+            # bits 22..29 is 255<<22 (0x3fc00000).
+            RX_DESCR_HIGH:
+                addressOffset: 0xc64
+                description: "RX descriptor high word (packed field, bits 22..29)"
+                access: read-write
+                fields:
+                    RX_DESCR_HIGH:
+                        description: "Packed RX descriptor field (255<<22 = 0x3fc00000, bits 22..29)"
+                        bitOffset: 22
+                        bitWidth: 8
+            # TODO: CTRL (S2 0xcb8). The S3 address is not established.
+
+            # TODO: TSF/timer block from 0x6003500c. The offsets are known, but
+            # neither names nor field widths are reliable enough to enter
+            # registers here. S2 -> S3:
+            #   0x60035014 -> 0x6003500c  command/select (bits 1/2; enable field 8..11)
+            #   0x6003502c -> 0x60035010  TSF counter write port, low  (S3: one port for all indices)
+            #   0x60035030 -> 0x60035014  TSF counter write port, high
+            #   0x60035018 -> 0x60035018  TSF counter read port, low
+            #   0x6003501c -> 0x6003501c  TSF counter read port, high
+            #   0x60035034 -> 0x60035020  TBTT start time (S3: 26 bit packed)
+            #   0x60035020 -> 0x60035024  STA wake-ahead time
+            #   0x60035024 -> 0x60035028  TSF control (bit 31, bit 29/30, bit 26 = STA TBTT enable)
+            #   0x60035028 -> 0x6003502c
+            #   0x60035048 -> 0x60035030  TBTT interval (bits 0..15 / 16..31)
+            #   0x60035054 -> 0x60035034  Beacon/TBTT timer control
+            #   0x600350e4/f0/fc -> 0x60035060/68/70, 0x60035108 -> 0x60035078
+            #                             timer target 0..3 (only the low word known)
+            #   0x60035198 -> 0x60035110, 0x6003519c -> 0x60035114
+            #   0x600351a0 -> 0x60035118, 0x600351a4 -> 0x6003511c
+            # Caution: the mapping is NOT monotonic (0x60035034 -> 0x60035020 is -0x14,
+            # while 0x60035020 -> 0x60035024 is +0x4). Do not convert it as "base + delta".
+
+WIFI:
+    _add:
+        _clusters:
+            # Filter bank: ADDR/MASK at +0/+4 and +0x20/+0x24, 8-byte spacing
+            # per interface.
+            FILTER_BANK%s:
+                dim: 2
+                dimIncrement: 0x40
+                addressOffset: 0x0
+                description: "
+                    Filter banks for frame reception. Bank zero is for the BSSID and bank one for the RA.
+                    Each filter bank has registers for four interfaces.
+                    "
+                registers:
+                    DUMMY:
+                        addressOffset: 0x0
+
+            # S2 offsets 0x90/0x94/0x98 -> S3 0x88/0x8c/0x90 (-0x8).
+            RX_DMA_LIST:
+                addressOffset: 0x88
+                registers:
+                    DUMMY:
+                        addressOffset: 0x0
+
+            # Identical on both chips (S2 0xc3c/0xc40, S3 0xc3c/0xc40).
+            # Status and clear remain without bit fields; the interrupt mask (+0xc34)
+            # sits directly before them as its own register. The shared patch uses
+            # "read"/"write", which svdtools treats as the default access here.
+            MAC_INTERRUPT:
+                addressOffset: 0xc3c
+                description: Status and clear for the WIFI_MAC interrupt
+                registers:
+                    WIFI_INT_STATUS:
+                        addressOffset: 0x0
+                        description: Interrupt status of WIFI peripheral
+                        access: read-only
+                    WIFI_INT_CLEAR:
+                        addressOffset: 0x4
+                        description: Interrupt status clear of WIFI peripheral
+                        access: write-only
+
+            # S2 0x21a0/0x21a4 -> S3 0x2118/0x211c (-0x88).
+            PWR_INTERRUPT:
+                addressOffset: 0x2118
+                description: Status and clear for the WIFI_PWR interrupt
+                registers:
+                    PWR_INT_STATUS:
+                        addressOffset: 0x0
+                        description: Interrupt status for the WIFI_PWR interrupt
+                        access: read-only
+                    PWR_INT_CLEAR:
+                        addressOffset: 0x4
+                        description: Interrupt status clear for the WIFI_PWR interrupt
+                        access: write-only
+
+            # TXQ_STATE (base 0xca4 = S2 0xc9c + 8). Type 0 = collision, type 1 = timeout
+            # (bits 16..23), type 2 = completion (only bits 0..3). The write semantics
+            # of the clear registers (W1C or not) are not established.
+            TXQ_STATE:
+                addressOffset: 0xca4
+                description: State of transmission queues
+                registers:
+                    TX_ERROR_CLEAR:
+                        addressOffset: 0x0
+                        description: Clear collision and timeout status of a slot
+                        access: read-write
+                        fields:
+                            SLOT_COLLISION%s:
+                                dim: 5
+                                dimIncrement: 1
+                                bitOffset: 0x0
+                                bitWidth: 0x1
+                                description: Collision clear bit for slot index j
+                            SLOT_TIMEOUT%s:
+                                dim: 5
+                                dimIncrement: 1
+                                bitOffset: 0x10
+                                bitWidth: 0x1
+                                description: Timeout clear bit for slot index j
+                    TX_ERROR_STATUS:
+                        addressOffset: 0x4
+                        description: Error status of a slot
+                        access: read-only
+                        fields:
+                            SLOT_COLLISION%s:
+                                dim: 5
+                                dimIncrement: 1
+                                bitOffset: 0x0
+                                bitWidth: 0x1
+                                description: Collision status bit for slot index j
+                            SLOT_TIMEOUT%s:
+                                dim: 5
+                                dimIncrement: 1
+                                bitOffset: 0x10
+                                bitWidth: 0x1
+                                description: Timeout status bit for slot index j
+                    TX_COMPLETE_CLEAR:
+                        addressOffset: 0x8
+                        description: Clear completion status of a slot
+                        access: read-write
+                        fields:
+                            SLOT%s:
+                                dim: 4
+                                dimIncrement: 1
+                                bitOffset: 0x0
+                                bitWidth: 0x1
+                                description: Clear bit for slot index j, j = 0..3; bit 4 unused
+                    TX_COMPLETE_STATUS:
+                        addressOffset: 0xc
+                        description: Completion status of a slot
+                        access: read-only
+                        fields:
+                            SLOT%s:
+                                dim: 4
+                                dimIncrement: 1
+                                bitOffset: 0x0
+                                bitWidth: 0x1
+                                description: Completion status bit for slot index j, j = 0..3; bit 4 unused
+
+            # TX_SLOT_CONFIG%s (base 0xce4 = S2 0xcdc + 8). Slot k is at 0xce4 + 8*k
+            # = 0x60033d04 - 8*i with i = 4 - k (CONFIG), PLCP0 one position higher.
+            TX_SLOT_CONFIG%s:
+                dim: 5
+                dimIncrement: 0x8
+                addressOffset: 0xce4
+                description: Configuration and DMA descriptor of a TX slot
+                registers:
+                    CONFIG:
+                        addressOffset: 0x0
+                        description: Channel access parameters of a slot
+                        access: read-write
+                        fields:
+                            TIMEOUT:
+                                bitOffset: 0x0
+                                bitWidth: 0xc
+                                description: ACK/CTS timeout
+                            BACKOFF_TIME:
+                                bitOffset: 0xc
+                                bitWidth: 0xa
+                                description: Backoff slots
+                            AIFSN:
+                                bitOffset: 0x18
+                                bitWidth: 0x4
+                                description: Arbitration interframe space number
+                    # Bits 21/22/24..25/27/28: semantics not fully specified. Bit 24 is
+                    # ACK-timeout related; bits 27/28 are RTS/CTS related.
+                    PLCP0:
+                        addressOffset: 0x4
+                        description: DMA descriptor address and slot state
+                        access: read-write
+                        fields:
+                            DMA_ADDR:
+                                bitOffset: 0x0
+                                bitWidth: 0x14
+                                description: Lower 20 bits of the DMA descriptor address
+                            BIT_21:
+                                description: "Bit 21 (semantics not fully specified; neutral name)"
+                                bitOffset: 21
+                                bitWidth: 1
+                            BIT_22:
+                                description: "Bit 22 (semantics not fully specified; neutral name)"
+                                bitOffset: 22
+                                bitWidth: 1
+                            BITS_24_25:
+                                description: "Bits 24..25: 2-bit field (values 1..3); semantics not fully specified"
+                                bitOffset: 24
+                                bitWidth: 2
+                            BIT_27:
+                                description: "Bit 27 (semantics not fully specified; neutral name)"
+                                bitOffset: 27
+                                bitWidth: 1
+                            BIT_28:
+                                description: "Bit 28 (semantics not fully specified; neutral name)"
+                                bitOffset: 28
+                                bitWidth: 1
+                            SLOT_VALID:
+                                bitOffset: 0x1e
+                                bitWidth: 0x1
+                                description: Marks this slot as valid
+                            SLOT_ENABLED:
+                                bitOffset: 0x1f
+                                bitWidth: 0x1
+                                description: Marks this slot as ready for transmission
+
+            # S2 0x142c -> S3 0x142c.
+            # Slot layout: CRYPTO_CONTROL at 0x800, slot 0 at 0x1400,
+            # step 40 bytes (0x142c = slot 1 + 0x4 = ADDR_HIGH).
+            CRYPTO_KEY_SLOT%s:
+                dim: 25
+                dimIncrement: 40
+                addressOffset: 0x1400
+                description: Cryptographic keys for MPDU encapsulation and decapsulation
+                registers:
+                    DUMMY:
+                        addressOffset: 0x0
+
+            # 0x800/0x804/0x808/0x80c/0x810/0x814 identical on both chips.
+            # S3 additionally has 0x840 (bits 0/3/4, crypto enable) - no S2 counterpart,
+            # so not entered here.
+            CRYPTO_CONTROL:
+                addressOffset: 0x800
+                description: Control registers for hardware crypto
+                registers:
+                    DUMMY:
+                        addressOffset: 0x0
+
+_include:
+    - "../../../common_patches/wifi/mac/rx.yaml"
+    - "../../../common_patches/wifi/mac/rx_filter_masked.yaml"
+    - "../../../common_patches/wifi/mac/crypto.yaml"
+    # tx.yaml intentionally stays disabled: it would carry S2 fields (INTERFACE_ID, BANDWIDTH, 20-bit LENGTH,
+    # PLCP2 bit 5) over to the S3, where they do not apply. The S3 fields are defined above.

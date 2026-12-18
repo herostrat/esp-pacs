@@ -14,6 +14,11 @@ impl R {
     pub const fn bits(&self) -> u32 {
         self.bits
     }
+    #[doc = "Bits 0:8 - TX interpolation delay value (bits \\[8:0\\])"]
+    #[inline(always)]
+    pub fn delay(&self) -> crate::FieldReader<u16> {
+        <crate::FieldReader<u16>>::new((self.bits & 0x01ff) as u16)
+    }
     #[doc = "Bit 9 - Force Power Down field"]
     #[inline(always)]
     pub fn tx_inf_force_pd(&self) -> crate::BitReader {
@@ -31,6 +36,11 @@ impl W {
     pub unsafe fn bits(&mut self, bits: u32) -> &mut Self {
         self.bits = bits;
         self
+    }
+    #[doc = "Bits 0:8 - TX interpolation delay value (bits \\[8:0\\])"]
+    #[inline(always)]
+    pub fn delay(&mut self) -> crate::FieldWriter<'_, TX_INTERP_CTRL_SPEC, 9, u16> {
+        <crate::FieldWriter<'_, TX_INTERP_CTRL_SPEC, 9, u16>>::new(self, 0)
     }
     #[doc = "Bit 9 - Force Power Down field"]
     #[inline(always)]

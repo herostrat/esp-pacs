@@ -92,10 +92,35 @@ WIFI:
                         bitOffset: 0x0
                         bitWidth: 0x14
                         access: read-write
+                    BIT_21:
+                        description: "Bit 21 (semantics not fully specified; neutral name)"
+                        bitOffset: 21
+                        bitWidth: 1
+                        access: read-write
+                    BIT_22:
+                        description: "Bit 22 (semantics not fully specified; neutral name)"
+                        bitOffset: 22
+                        bitWidth: 1
+                        access: read-write
                     WAIT_FOR_ACK:
                         description: Enables ACK timeouts
                         bitOffset: 0x18
                         bitWidth: 0x1
+                        access: read-write
+                    BIT_25:
+                        description: "Bit 25 (semantics not fully specified; neutral name)"
+                        bitOffset: 25
+                        bitWidth: 1
+                        access: read-write
+                    BIT_27:
+                        description: "Bit 27 (semantics not fully specified; neutral name)"
+                        bitOffset: 27
+                        bitWidth: 1
+                        access: read-write
+                    BIT_28:
+                        description: "Bit 28 (semantics not fully specified; neutral name)"
+                        bitOffset: 28
+                        bitWidth: 1
                         access: read-write
                     SLOT_VALID:
                         description: Marks this slot as valid
@@ -118,7 +143,7 @@ WIFI:
                     bitWidth: 0xc
                     access: read-write
                 RATE:
-                    description: Packet rate (see wifi_phy_rate_t)
+                    description: Packet rate (5 bits)
                     bitOffset: 0xc
                     bitWidth: 0x5
                     access: read-write
@@ -146,6 +171,10 @@ WIFI:
             description: PLCP2
             access: read-write
             fields:
+                BIT_4:
+                    description: "Bit 4 (semantics not fully specified; neutral name)"
+                    bitOffset: 0x4
+                    bitWidth: 0x1
                 UNKNOWN:
                     description: meaning unknown, set to one for TX
                     bitOffset: 0x5
@@ -153,6 +182,32 @@ WIFI:
         HT_SIG%s:
             description: HT-SIG field in HT preamble
             access: read-write
+            fields:
+                BIT_7:
+                    description: "Bit 7 (semantics not fully specified; neutral name)"
+                    bitOffset: 7
+                    bitWidth: 1
+                    access: read-write
+                LENGTH_OR_FIELD_8_23:
+                    description: "Bits 8..23 (HT-SIG length/table field region; semantics not fully specified; neutral name)"
+                    bitOffset: 8
+                    bitWidth: 16
+                    access: read-write
+                BITS_24_26:
+                    description: "Bits 24..26 (written as 0b111 in the common TX path; semantics not fully specified; neutral name)"
+                    bitOffset: 24
+                    bitWidth: 3
+                    access: read-write
+                BIT_27:
+                    description: "Bit 27 (semantics not fully specified; neutral name)"
+                    bitOffset: 27
+                    bitWidth: 1
+                    access: read-write
+                BIT_31:
+                    description: "Bit 31 (SGI-related HT-SIG bit; neutral naming)"
+                    bitOffset: 31
+                    bitWidth: 1
+                    access: read-write
         HT_UNKNOWN%s:
             description: exact meaning and name unknown, related to HT
             access: read-write

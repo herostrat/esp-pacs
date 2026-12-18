@@ -656,6 +656,31 @@ impl core::ops::Deref for FLASH_ENCRYPTION {
 }
 #[doc = "FLASH_ENCRYPTION Peripheral"]
 pub mod flash_encryption;
+#[doc = "FE Peripheral"]
+pub type FE = crate::Periph<fe::RegisterBlock, 0x3ff4_6000>;
+impl core::fmt::Debug for FE {
+    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+        f.debug_struct("FE").finish()
+    }
+}
+impl FE {
+    #[doc = r" Returns the register block"]
+    #[inline(always)]
+    pub const fn regs() -> &'static fe::RegisterBlock {
+        const BLOCK: fe::RegisterBlock =
+            unsafe { fe::RegisterBlock::from_ptr(0x3ff4_6000 as *mut ()) };
+        &BLOCK
+    }
+}
+impl core::ops::Deref for FE {
+    type Target = fe::RegisterBlock;
+    #[inline(always)]
+    fn deref(&self) -> &Self::Target {
+        Self::regs()
+    }
+}
+#[doc = "FE Peripheral"]
+pub mod fe;
 #[doc = "FRC_TIMER Peripheral"]
 pub type FRC_TIMER = crate::Periph<frc_timer::RegisterBlock, 0x3ff4_7000>;
 impl core::fmt::Debug for FRC_TIMER {
@@ -731,6 +756,31 @@ impl core::ops::Deref for GPIO_SD {
 }
 #[doc = "Sigma-Delta Modulation"]
 pub mod gpio_sd;
+#[doc = "FE2 Peripheral"]
+pub type FE2 = crate::Periph<fe2::RegisterBlock, 0x3ff4_5000>;
+impl core::fmt::Debug for FE2 {
+    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+        f.debug_struct("FE2").finish()
+    }
+}
+impl FE2 {
+    #[doc = r" Returns the register block"]
+    #[inline(always)]
+    pub const fn regs() -> &'static fe2::RegisterBlock {
+        const BLOCK: fe2::RegisterBlock =
+            unsafe { fe2::RegisterBlock::from_ptr(0x3ff4_5000 as *mut ()) };
+        &BLOCK
+    }
+}
+impl core::ops::Deref for FE2 {
+    type Target = fe2::RegisterBlock;
+    #[inline(always)]
+    fn deref(&self) -> &Self::Target {
+        Self::regs()
+    }
+}
+#[doc = "FE2 Peripheral"]
+pub mod fe2;
 #[doc = "HINF Peripheral"]
 pub type HINF = crate::Periph<hinf::RegisterBlock, 0x3ff4_b000>;
 impl core::fmt::Debug for HINF {

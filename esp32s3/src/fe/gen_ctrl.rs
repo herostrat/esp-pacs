@@ -1,17 +1,17 @@
 #[doc = "Register `GEN_CTRL` reader"]
 #[repr(transparent)]
 pub struct R {
-    bits: u8,
+    bits: u32,
 }
 #[doc = "Register `GEN_CTRL` writer"]
 #[repr(transparent)]
 pub struct W {
-    bits: u8,
+    bits: u32,
 }
 impl R {
     #[doc = r" Reads raw bits from register."]
     #[inline(always)]
-    pub const fn bits(&self) -> u8 {
+    pub const fn bits(&self) -> u32 {
         self.bits
     }
     #[doc = "Bit 4 - Force Power Down for IQ Estimation"]
@@ -28,7 +28,7 @@ impl R {
 impl W {
     #[doc = "Writes raw bits to the register.\n\n# Safety\n\nPassing incorrect value can cause undefined behaviour. See reference manual"]
     #[inline(always)]
-    pub unsafe fn bits(&mut self, bits: u8) -> &mut Self {
+    pub unsafe fn bits(&mut self, bits: u32) -> &mut Self {
         self.bits = bits;
         self
     }
@@ -46,7 +46,7 @@ impl W {
 #[doc = "`GEN_CTRL` register"]
 pub struct GEN_CTRL_SPEC;
 unsafe impl crate::RegisterSpec for GEN_CTRL_SPEC {
-    type Ux = u8;
+    type Ux = u32;
     type Access = crate::ReadWrite;
     type R = R;
     type W = W;

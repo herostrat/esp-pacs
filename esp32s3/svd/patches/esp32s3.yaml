@@ -29,6 +29,7 @@ _include:
   - _uart.yml
   - _wcl.yml
   - _mmu_table.yml
+  - wifi.yaml
 
 _add:
   NRX:
@@ -37,13 +38,13 @@ _add:
     groupName: NRX
     addressBlock:
       offset: 0x0
-      size: 0x4
+      size: 0x100
       usage: registers
     registers:
       NRXPD_CTRL:
         description: "NRX Power Down Control Register"
         addressOffset: 0xD4
-        size: 0x4
+        size: 0x20
         access: read-write
         fields:
           CHAN_EST_FORCE_PU:
@@ -145,13 +146,13 @@ _add:
     groupName: FE
     addressBlock:
       offset: 0x0
-      size: 0x4
+      size: 0x100
       usage: registers
     registers:
       GEN_CTRL:
         description: "FE General Control Register"
         addressOffset: 0x0090
-        size: 0x2
+        size: 0x20
         access: read-write
         fields:
           IQ_EST_FORCE_PU:
@@ -170,7 +171,7 @@ _add:
     groupName: FE
     addressBlock:
       offset: 0x0
-      size: 0x4
+      size: 0x100
       usage: registers
     registers:
       TX_INTERP_CTRL:
@@ -188,6 +189,11 @@ _add:
             description: "Force Power Down field"
             bitOffset: 9
             bitWidth: 1
+            access: read-write
+          DELAY:
+            description: "TX interpolation delay value (bits [8:0])"
+            bitOffset: 0
+            bitWidth: 9
             access: read-write
 
 _modify:

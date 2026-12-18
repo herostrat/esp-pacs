@@ -19,7 +19,7 @@ impl R {
     pub fn len(&self) -> crate::FieldReader<u16> {
         <crate::FieldReader<u16>>::new((self.bits & 0x0fff) as u16)
     }
-    #[doc = "Bits 12:16 - Packet rate (see wifi_phy_rate_t)"]
+    #[doc = "Bits 12:16 - Packet rate (5 bits)"]
     #[inline(always)]
     pub fn rate(&self) -> crate::FieldReader {
         <crate::FieldReader>::new(((self.bits >> 12) & 0x1f) as u8)
@@ -57,7 +57,7 @@ impl W {
     pub fn len(&mut self) -> crate::FieldWriter<'_, PLCP1_SPEC, 12, u16> {
         <crate::FieldWriter<'_, PLCP1_SPEC, 12, u16>>::new(self, 0)
     }
-    #[doc = "Bits 12:16 - Packet rate (see wifi_phy_rate_t)"]
+    #[doc = "Bits 12:16 - Packet rate (5 bits)"]
     #[inline(always)]
     pub fn rate(&mut self) -> crate::FieldWriter<'_, PLCP1_SPEC, 5> {
         <crate::FieldWriter<'_, PLCP1_SPEC, 5>>::new(self, 12)

@@ -14,6 +14,11 @@ impl R {
     pub const fn bits(&self) -> u32 {
         self.bits
     }
+    #[doc = "Bit 4 - Bit 4 (semantics not fully specified; neutral name)"]
+    #[inline(always)]
+    pub fn bit_4(&self) -> crate::BitReader {
+        <crate::BitReader>::new(((self.bits >> 4) & 1) != 0)
+    }
     #[doc = "Bit 5 - meaning unknown, set to one for TX"]
     #[inline(always)]
     pub fn unknown(&self) -> crate::BitReader {
@@ -26,6 +31,11 @@ impl W {
     pub unsafe fn bits(&mut self, bits: u32) -> &mut Self {
         self.bits = bits;
         self
+    }
+    #[doc = "Bit 4 - Bit 4 (semantics not fully specified; neutral name)"]
+    #[inline(always)]
+    pub fn bit_4(&mut self) -> crate::BitWriter<'_, PLCP2_SPEC> {
+        <crate::BitWriter<'_, PLCP2_SPEC>>::new(self, 4)
     }
     #[doc = "Bit 5 - meaning unknown, set to one for TX"]
     #[inline(always)]
